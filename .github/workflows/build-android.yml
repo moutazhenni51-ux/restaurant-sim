@@ -17,6 +17,10 @@ jobs:
           mkdir -p project
           unzip -o restaurant_sim_complete_fixed.zip -d project
 
+      - name: Patch project settings for Android export
+        run: |
+          printf '\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n' >> project/project.godot
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -25,20 +29,6 @@ jobs:
 
       - name: Accept Android SDK licenses
         run: yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
-
-      - name: Install required Android SDK packages
-        run: |
-          ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Inspect Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "--- build-tools ---"
-          ls -la "$ANDROID_HOME/build-tools" || true
-          echo "--- platforms ---"
-          ls -la "$ANDROID_HOME/platforms" || true
-          echo "--- platform-tools ---"
-          ls -la "$ANDROID_HOME/platform-tools" || true
 
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
@@ -60,6 +50,7 @@ jobs:
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/debug_keystore = "$GITHUB_WORKSPACE/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
