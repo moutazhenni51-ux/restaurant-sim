@@ -26,6 +26,20 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
+      - name: Install required Android SDK packages
+        run: |
+          ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Inspect Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "--- build-tools ---"
+          ls -la "$ANDROID_HOME/build-tools" || true
+          echo "--- platforms ---"
+          ls -la "$ANDROID_HOME/platforms" || true
+          echo "--- platform-tools ---"
+          ls -la "$ANDROID_HOME/platform-tools" || true
+
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -42,7 +56,6 @@ jobs:
       - name: Configure Godot editor settings
         run: |
           mkdir -p ~/.config/godot
-          echo "ANDROID_HOME=$ANDROID_HOME"
           cat > ~/.config/godot/editor_settings-4.tres << EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -52,7 +65,6 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-          cat ~/.config/godot/editor_settings-4.tres
 
       - name: Write Android export preset
         run: |
@@ -100,9 +112,10 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p project/build
-          godot --headless --path project --export-debug "Android" build/restaurant_sim.apk
+          godot --headless --path project --export-debug "Android" build/restaurant_sim.apk --verbose
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: restaurant-sim-apk
